@@ -2498,7 +2498,9 @@
       will initiate the creation of a new SA. This
       applies to ISAKMP and IPsec SAs. The rekeying will be initiated when the
       SA's remaining lifetime is less than the rekeymargin plus a random
-      percentage, between 0 and rekeyfuzz, of the rekeymargin.</para>
+      percentage, between 0 and rekeyfuzz, of the rekeymargin. If the
+      rekeymargin is at least the SA lifetime, half the lifetime is used so
+      that the replacement is not left until the last moment.</para>
 
       <para>Similarly, when an SA that was initiated by the peer has only a
       bit of lifetime left, &pluto; will try to
@@ -2533,9 +2535,12 @@
       for resources (network bandwidth, CPU time, entropy for random numbers).
       The rekeyfuzz can be used to stagger the rekeying times.</para>
 
-      <para>Once a new set of SAs has been negotiated, &pluto;
-      will never send traffic on a superseded one.
-      Traffic will be accepted on an old SA until it expires.</para>
+      <para>Once a new IPsec SA has been negotiated and installed, both the
+      old and new SAs are usable until the explicit switch point. &pluto;
+      then sends new traffic on the new SA while continuing to accept
+      traffic on the old SA for a short overlap. If the replacement cannot
+      be established, the current SA is retained and rekeying is retried
+      rather than tearing down the tunnel.</para>
     </refsect2>
 
     <refsect2 id="selecting_a_connection_when_responding_r">

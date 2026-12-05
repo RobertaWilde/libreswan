@@ -141,6 +141,7 @@ OBJS += timescale.o
 OBJS += deltatime.o
 OBJS += realtime.o
 OBJS += monotime.o
+OBJS += tunnel_rekey.o
 OBJS += ttodeltatime.o
 OBJS += ttorealtime.o
 OBJS += cputime.o

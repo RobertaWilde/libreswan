@@ -62,6 +62,7 @@
 #include "crypt_symkey.h"
 #include "ikev2_notification.h"
 #include "ikev2_ke.h"
+#include "tunnel_rekey_pluto.h"
 
 static ikev2_llog_success_fn llog_success_initiate_v2_CREATE_CHILD_SA_child_request;
 static ikev2_llog_success_fn llog_success_ikev2_rekey_ike_request;
@@ -891,6 +892,11 @@ stf_status process_v2_CREATE_CHILD_SA_rekey_child_request(struct ike_sa *ike,
 		delete_child_sa(&larval_child);
 		ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
 		return STF_OK; /*IKE*/
+	}
+
+	if (tunnel_rekey_should_start(predecessor->sa.st_connection,
+				      predecessor->sa.st_serialno, HERE)) {
+		tunnel_rekey_started(predecessor->sa.st_connection, larval_child);
 	}
 
 	return process_v2_CREATE_CHILD_SA_request(ike, larval_child, md);

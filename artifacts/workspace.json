@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid69560",
+  "B": "/home/dev/feedback/uid69560",
+  "sha": "cf127ad9488a10e321b16f2661fcad19d3de59a6",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "libreswan",
+    "repo": "libreswan",
+    "sha": "cf127ad9488a10e321b16f2661fcad19d3de59a6"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "libreswan",
+    "cloneUrl": "https://github.com/RobertaWilde/libreswan.git"
+  },
+  "at": "2026-12-05T19:36:33.736Z"
+}

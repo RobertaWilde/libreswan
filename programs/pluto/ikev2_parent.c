@@ -63,6 +63,7 @@
 #include "pending.h"
 #include "kernel.h"
 #include "nat_traversal.h"
+#include "tunnel_rekey.h"
 #include "keyhi.h" /* for SECKEY_DestroyPublicKey */
 #include "crypt_hash.h"
 #include "ikev2_ipseckey.h"
@@ -356,15 +357,15 @@ void schedule_v2_replace_event(struct state *st)
 		deltatime_t marg = fuzz_rekey_margin(st->st_sa_role,
 						     c->config->sa_rekey_margin,
 						     c->config->sa_rekey_fuzz/*percent*/);
+		deltatime_t lead = tunnel_rekey_lead_time(lifetime, marg);
 
 		deltatime_t rekey_delay;
-		if (deltatime_cmp(lifetime, >, marg)) {
-			rekey_delay = deltatime_sub(lifetime, marg);
+		if (deltatime_cmp(lifetime, >, lead)) {
+			rekey_delay = deltatime_sub(lifetime, lead);
 		} else {
-			rekey_delay = lifetime;
-			marg = deltatime_from_seconds(0);
+			rekey_delay = deltatime_from_seconds(0);
 		}
-		st->st_replace_margin = marg;
+		st->st_replace_margin = lead;
 
 		/* Time to rekey/reauth; scheduled once during a state's lifetime.*/
 		deltatime_buf rdb, lb;

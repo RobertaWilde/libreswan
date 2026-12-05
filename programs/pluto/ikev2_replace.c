@@ -36,6 +36,8 @@
 #include "initiate.h"
 #include "ikev2_create_child_sa.h"
 #include "kernel.h"		/* for was_eroute_idle() */
+#include "tunnel_rekey.h"
+#include "tunnel_rekey_pluto.h"
 
 /*
  * For opportunistic IPsec, we want to delete idle connections, so we
@@ -225,6 +227,38 @@ void event_v2_replace(struct state *st, bool detach_whack)
 		return;
 	}
 
+	/*
+	 * A Child SA must never be killed just because its lifetime
+	 * expired while a replacement is still being negotiated.  Keep
+	 * using it, and start a replacement immediately if there is none.
+	 */
+	struct connection *c = st->st_connection;
+	if (IS_CHILD_SA(st) && c->config->rekey) {
+		struct tunnel_rekey *rekey = &c->tunnel_rekey;
+		if (rekey->current_sa == st->st_serialno) {
+			switch (rekey->state) {
+			case TUNNEL_REKEY_CURRENT:
+				llog(RC_LOG, c->logger,
+				     "current Child SA "PRI_SO" reached its lifetime; keeping it until a replacement is ready",
+				     pri_so(st->st_serialno));
+				event_force(EVENT_v2_REKEY, st);
+				return;
+			case TUNNEL_REKEY_RENEGOTIATING:
+			case TUNNEL_REKEY_DUAL_SA:
+				llog(RC_LOG, c->logger,
+				     "current Child SA "PRI_SO" reached its lifetime; keeping it while pending Child SA "PRI_SO" is %s",
+				     pri_so(st->st_serialno),
+				     pri_so((so_serial_t)rekey->pending_sa),
+				     tunnel_rekey_state_name(rekey->state));
+				return;
+			case TUNNEL_REKEY_EMPTY:
+			case TUNNEL_REKEY_SWITCHED:
+			case TUNNEL_REKEY_DELETED:
+				break;
+			}
+		}
+	}
+
 	ldbg(st->logger, "replacing stale %s", state_sa_name(st));
 
 	ikev2_replace(st, detach_whack);
@@ -247,14 +281,26 @@ void event_v2_rekey(struct state *st, bool detach_whack)
 		return;
 	}
 
+	if (IS_CHILD_SA(st) &&
+	    !tunnel_rekey_should_start(st->st_connection, st->st_serialno, HERE)) {
+		return;
+	}
+
 	struct child_sa *larval_sa;
 	if (IS_IKE_SA(st)) {
 		larval_sa = submit_v2_CREATE_CHILD_SA_rekey_ike(ike, detach_whack);
 	} else {
 		larval_sa = submit_v2_CREATE_CHILD_SA_rekey_child(ike, pexpect_child_sa(st),
 								  detach_whack);
+		if (PBAD(st->logger, larval_sa == NULL)) {
+			return;
+		}
+		tunnel_rekey_started(st->st_connection, larval_sa);
 	}
 
+	if (PBAD(st->logger, larval_sa == NULL)) {
+		return;
+	}
 	llog(RC_LOG, larval_sa->sa.logger,
 	     "initiating rekey to replace %s "PRI_SO" using IKE SA "PRI_SO,
 	     state_sa_name(st),

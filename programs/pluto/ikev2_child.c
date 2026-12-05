@@ -71,6 +71,7 @@
 #include "ikev2_ke.h"
 #include "ikev2_auth.h"
 #include "ikev2_terminate.h"
+#include "tunnel_rekey_pluto.h"
 
 static bool emit_v2_child_response_payloads(struct ike_sa *ike,
 					    const struct child_sa *child,
@@ -818,6 +819,7 @@ void v2_child_sa_established(struct ike_sa *ike, struct child_sa *child)
 	llog_v2_child_sa_established(ike, child);
 
 	schedule_v2_replace_event(&child->sa);
+	tunnel_rekey_child_established(child->sa.st_connection, child);
 
 	/*
 	 * start liveness checks if set, making sure we only schedule

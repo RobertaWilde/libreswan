@@ -84,6 +84,7 @@
 #include "ikev1_terminate.h"
 #endif
 #include "ikev2_terminate.h"
+#include "tunnel_rekey_pluto.h"
 
 static void delete_state(struct state *st);
 
@@ -917,6 +918,7 @@ void delete_state(struct state *st)
 	}
 
 	pstat_sa_deleted(st);
+	tunnel_rekey_child_deleted(st, HERE);
 
 	/*
 	 * Even though code tries to always track CPU time, only log

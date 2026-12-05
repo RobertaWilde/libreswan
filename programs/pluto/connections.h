@@ -59,6 +59,7 @@
 #include "connection_owner.h"
 #include "connection_kind.h"
 #include "connection_routing.h"
+#include "tunnel_rekey.h"
 
 /*
  * Note that we include this even if not X509, because we do not want
@@ -943,6 +944,14 @@ struct connection {
 #define negotiating_child_sa routing.owner[NEGOTIATING_CHILD_SA]
 #define established_child_sa routing.owner[ESTABLISHED_CHILD_SA]
 	} routing;
+
+	/*
+	 * Tunnel-level Child SA rekey binding.  This is deliberately
+	 * separate from the routing owner pointers: routing tracks
+	 * what the kernel should use, while this records the
+	 * current/pending pair and the exact switch point.
+	 */
+	struct tunnel_rekey tunnel_rekey;
 
 	struct addresspool *pool[IP_VERSION_ROOF];
 

@@ -299,6 +299,7 @@ OBJS += ikev1_demux.o
 endif
 OBJS += ikev2.o ikev2_parent.o ikev2_child.o
 OBJS += ikev2_replace.o
+OBJS += tunnel_rekey_pluto.o
 OBJS += ikev2_proposals.o
 OBJS += ikev2_states.o
 OBJS += ikev2_psk.o ikev2_ppk.o ikev2_crypto.o

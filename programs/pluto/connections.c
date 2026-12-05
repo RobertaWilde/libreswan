@@ -111,6 +111,7 @@
 #include "resolve_helper.h"
 #include "ipsecconf/setup.h"
 #include "extract.h"
+#include "tunnel_rekey_pluto.h"
 
 static void discard_connection(struct connection **cp, bool connection_valid, where_t where);
 
@@ -439,6 +440,8 @@ static void discard_connection(struct connection **cp, bool connection_valid, wh
 			     "connection "PRI_CO" [%p] still in use",
 			     pri_connection_co(c), c);
 	}
+
+	tunnel_rekey_connection_deleted(c);
 
 	/*
 	 * Finally start cleanup.
@@ -1198,6 +1201,7 @@ struct connection *alloc_connection(const char *name,
 	connection_db_init_connection(c);
 
 	connection_routing_init(c);
+	tunnel_rekey_connection_init(c);
 
 	/*
 	 * Update counter, set serialno and add to serialno list.

@@ -27,6 +27,7 @@ SUBDIRS += keyidcheck
 SUBDIRS += namescheck
 SUBDIRS += seedbitscheck
 SUBDIRS += timecheck
+SUBDIRS += tunnelrekeycheck
 SUBDIRS += ttodatacheck
 SUBDIRS += vendoridcheck
 
